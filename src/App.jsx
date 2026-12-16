@@ -36,6 +36,7 @@ export default function App() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const touchStartX = React.useRef(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -82,7 +83,7 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px -10px 0px' }
     );
     nodes.forEach((n) => io.observe(n));
     return () => io.disconnect();
@@ -110,6 +111,22 @@ export default function App() {
 
   const setSlide = (projectId, nextIdx) => {
     setCardSlides((prev) => ({ ...prev, [projectId]: nextIdx }));
+  };
+
+  // Support natural finger swipe left/right on mobile galleries
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e, onPrev, onNext) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX ?? touchStartX.current;
+    const diff = touchStartX.current - endX;
+    touchStartX.current = null;
+    if (Math.abs(diff) > 38) {
+      if (diff > 0) onNext();
+      else onPrev();
+    }
   };
 
   const openModal = (project, idx = 0) => {
@@ -201,7 +218,13 @@ export default function App() {
 
               <h1 className="hero-heading hero-enter hero-enter-2">{PROFILE.heroGreeting}</h1>
 
-              <p className="hero-lead hero-enter hero-enter-3">{PROFILE.heroSummary}</p>
+              <div className="hero-lead-group hero-enter hero-enter-3">
+                {PROFILE.heroParagraphs.map((paragraph, i) => (
+                  <p key={i} className="hero-lead">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
 
               <div className="hero-links hero-enter hero-enter-3" style={{ marginTop: 26 }}>
                 <a href="#proyek" className="cta-solid">
@@ -294,7 +317,17 @@ export default function App() {
                   >
                     {/* Left: Interactive Multi-Image Gallery */}
                     <div className="work-media">
-                      <div className="work-stage">
+                      <div
+                        className="work-stage"
+                        onTouchStart={handleTouchStart}
+                        onTouchEnd={(e) =>
+                          handleTouchEnd(
+                            e,
+                            () => setSlide(project.id, currentIdx === 0 ? total - 1 : currentIdx - 1),
+                            () => setSlide(project.id, currentIdx === total - 1 ? 0 : currentIdx + 1)
+                          )
+                        }
+                      >
                         <img
                           key={activeImg.src}
                           src={activeImg.src}
@@ -573,7 +606,23 @@ export default function App() {
 
             {selectedProject.gallery?.length > 0 && (
               <div className="work-media" style={{ marginBottom: 18 }}>
-                <div className="work-stage">
+                <div
+                  className="work-stage"
+                  onTouchStart={handleTouchStart}
+                  onTouchEnd={(e) =>
+                    handleTouchEnd(
+                      e,
+                      () =>
+                        setModalSlide((prev) =>
+                          prev === 0 ? selectedProject.gallery.length - 1 : prev - 1
+                        ),
+                      () =>
+                        setModalSlide((prev) =>
+                          prev === selectedProject.gallery.length - 1 ? 0 : prev + 1
+                        )
+                    )
+                  }
+                >
                   <img
                     key={selectedProject.gallery[modalSlide]?.src}
                     src={selectedProject.gallery[modalSlide]?.src}

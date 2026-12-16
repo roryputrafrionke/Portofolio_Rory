@@ -13,8 +13,10 @@ export const PROFILE = {
   instagramHandle: '@roryputraff',
   photo: '/profile.jpg',
   heroGreeting: 'Halo, saya Rory Putra Frionke.',
-  heroSummary:
-    'Saya seorang QA Automation Engineer dan Full-Stack Web Developer yang berfokus pada pengembangan aplikasi web terstruktur serta rekayasa otomasi pengujian perangkat lunak untuk sektor layanan publik dan perbankan digital. Saya mengutamakan kejelasan arsitektur, keandalan pengujian, keamanan data, dan kenyamanan penggunaan di berbagai perangkat.',
+  heroParagraphs: [
+    'Saya seorang QA Automation Engineer dan Full-Stack Web Developer yang berfokus pada pengembangan aplikasi web terstruktur serta rekayasa otomasi pengujian perangkat lunak untuk sektor layanan publik dan perbankan digital.',
+    'Dalam setiap proyek, saya mengutamakan kejelasan arsitektur, keandalan pengujian otomatis, keamanan data, serta kenyamanan tampilan di berbagai ukuran perangkat.',
+  ],
   highlights: [
     { value: '3+', label: 'Proyek Produksi & Enterprise' },
     { value: 'E2E', label: 'Android & iOS KMP Automation' },
