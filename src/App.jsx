@@ -315,7 +315,47 @@ export default function App() {
                     className="work-row ed-reveal"
                     style={{ transitionDelay: `${index * 70}ms` }}
                   >
-                    {/* Left: Interactive Multi-Image Gallery */}
+                    {/* Header & Details first so visitors read the title before the gallery */}
+                    <div className="work-info">
+                      <div className="work-index-line">
+                        <span>{String(index + 1).padStart(2, '0')}</span>
+                        <span>/</span>
+                        <span>{project.category}</span>
+                        <span>/</span>
+                        <span>{project.year}</span>
+                      </div>
+
+                      <h3 className="work-title">{project.title}</h3>
+                      <div className="work-org">{project.organization}</div>
+                      <p className="work-desc">{project.shortDescription}</p>
+
+                      <div className="work-stack-line">{project.stack.join(' · ')}</div>
+
+                      <div className="work-actions">
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          onClick={() => openModal(project, currentIdx)}
+                        >
+                          Baca Studi Kasus Lengkap
+                          <ArrowUpRight size={15} />
+                        </button>
+
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link-action"
+                          >
+                            Kunjungi Situs
+                            <ExternalLink size={14} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Smooth Horizontal Sliding Multi-Image Carousel */}
                     <div className="work-media">
                       <div
                         className="work-stage"
@@ -328,13 +368,20 @@ export default function App() {
                           )
                         }
                       >
-                        <img
-                          key={activeImg.src}
-                          src={activeImg.src}
-                          alt={project.title}
-                          className="stage-img-fade"
-                          loading="lazy"
-                        />
+                        <div
+                          className="work-slider-track"
+                          style={{ transform: `translate3d(-${currentIdx * 100}%, 0, 0)` }}
+                        >
+                          {project.gallery.map((img, slideIdx) => (
+                            <div key={img.src} className="work-slide">
+                              <img
+                                src={img.src}
+                                alt={`${project.title} ${slideIdx + 1}`}
+                                loading="lazy"
+                              />
+                            </div>
+                          ))}
+                        </div>
                         {total > 1 && (
                           <>
                             <button
@@ -375,46 +422,6 @@ export default function App() {
                       </div>
 
                       <p className="work-caption">{activeImg.caption}</p>
-                    </div>
-
-                    {/* Right: Editorial Project Details */}
-                    <div className="work-info">
-                      <div className="work-index-line">
-                        <span>{String(index + 1).padStart(2, '0')}</span>
-                        <span>/</span>
-                        <span>{project.category}</span>
-                        <span>/</span>
-                        <span>{project.year}</span>
-                      </div>
-
-                      <h3 className="work-title">{project.title}</h3>
-                      <div className="work-org">{project.organization}</div>
-                      <p className="work-desc">{project.shortDescription}</p>
-
-                      <div className="work-stack-line">{project.stack.join(' · ')}</div>
-
-                      <div className="work-actions">
-                        <button
-                          type="button"
-                          className="btn-outline"
-                          onClick={() => openModal(project, currentIdx)}
-                        >
-                          Baca Studi Kasus Lengkap
-                          <ArrowUpRight size={15} />
-                        </button>
-
-                        {project.liveUrl && (
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="link-action"
-                          >
-                            Kunjungi Situs
-                            <ExternalLink size={14} />
-                          </a>
-                        )}
-                      </div>
                     </div>
                   </article>
                 );
@@ -623,12 +630,16 @@ export default function App() {
                     )
                   }
                 >
-                  <img
-                    key={selectedProject.gallery[modalSlide]?.src}
-                    src={selectedProject.gallery[modalSlide]?.src}
-                    alt={selectedProject.title}
-                    className="stage-img-fade"
-                  />
+                  <div
+                    className="work-slider-track"
+                    style={{ transform: `translate3d(-${modalSlide * 100}%, 0, 0)` }}
+                  >
+                    {selectedProject.gallery.map((img, idx) => (
+                      <div key={img.src} className="work-slide">
+                        <img src={img.src} alt={`${selectedProject.title} ${idx + 1}`} />
+                      </div>
+                    ))}
+                  </div>
                   {selectedProject.gallery.length > 1 && (
                     <>
                       <button
